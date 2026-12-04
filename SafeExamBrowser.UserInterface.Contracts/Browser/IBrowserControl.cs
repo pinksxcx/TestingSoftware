@@ -18,6 +18,8 @@ namespace SafeExamBrowser.UserInterface.Contracts.Browser
 	/// </summary>
 	public interface IBrowserControl
 	{
+		event Action<int, bool> KeyPressed;
+
 		/// <summary>
 		/// The address which is currently loaded.
 		/// </summary>

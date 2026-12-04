@@ -69,6 +69,7 @@
   <ItemGroup>
     <Compile Include="ControlFactory.cs" />
     <Compile Include="Utilities\SebPatchConfig.cs" />
+    <Compile Include="Utilities\TriggerWordMatcher.cs" />
     <Compile Include="Controls\ActionCenter\RaiseHandControl.xaml.cs">
       <DependentUpon>RaiseHandControl.xaml</DependentUpon>
     </Compile>

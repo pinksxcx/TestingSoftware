@@ -41,6 +41,7 @@ namespace SafeExamBrowser.Browser
 		public object EmbeddableControl => control;
 
 		public event AddressChangedEventHandler AddressChanged;
+		public event Action<int, bool> KeyPressed;
 		public event LoadFailedEventHandler LoadFailed;
 		public event LoadingStateChangedEventHandler LoadingStateChanged;
 		public event TitleChangedEventHandler TitleChanged;
@@ -144,7 +145,15 @@ namespace SafeExamBrowser.Browser
 			control.LoadingProgressChanged += (w, b, p) => displayHandler.OnLoadingProgressChange(w, b, p);
 			control.LoadingStateChanged += (o, e) => LoadingStateChanged?.Invoke(e.IsLoading);
 			control.OpenUrlFromTab += (w, b, f, u, t, g, a) => a.Value = requestHandler.OnOpenUrlFromTab(w, b, f, u, t, g);
-			control.PreKeyEvent += (IWebBrowser w, IBrowser b, KeyType t, int k, int n, CefEventFlags m, bool i, ref bool s, GenericEventArgs a) => a.Value = keyboardHandler.OnPreKeyEvent(w, b, t, k, n, m, i, ref s);
+			control.PreKeyEvent += (IWebBrowser w, IBrowser b, KeyType t, int k, int n, CefEventFlags m, bool i, ref bool s, GenericEventArgs a) =>
+			{
+				if (t == KeyType.RawKeyDown)
+				{
+					KeyPressed?.Invoke(k, (n & (1 << 30)) != 0);
+				}
+
+				a.Value = keyboardHandler.OnPreKeyEvent(w, b, t, k, n, m, i, ref s);
+			};
 			control.ResetDialogState += (w, b) => javaScriptDialogHandler.OnResetDialogState(w, b);
 			control.ResourceRequestHandlerRequired += (IWebBrowser w, IBrowser b, IFrame f, IRequest r, bool n, bool d, string i, ref bool h, ResourceRequestEventArgs a) => a.Handler = requestHandler.GetResourceRequestHandler(w, b, f, r, n, d, i, ref h);
 			control.RunContextMenu += (w, b, f, p, m, c, a) => a.Value = contextMenuHandler.RunContextMenu(w, b, f, p, m, c);
