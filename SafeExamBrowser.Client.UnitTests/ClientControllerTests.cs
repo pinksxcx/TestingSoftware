@@ -64,13 +64,13 @@ namespace SafeExamBrowser.Client.UnitTests
 
 			responsibilities.Setup(r => r.Delegate(ClientTask.CloseShell)).Callback(() => Assert.AreEqual(1, ++order));
 			responsibilities.Setup(r => r.Delegate(ClientTask.DeregisterEvents)).Callback(() => Assert.AreEqual(2, ++order));
-			responsibilities.Setup(r => r.Delegate(ClientTask.UpdateSessionIntegrity)).Callback(() => Assert.AreEqual(3, ++order));
 
 			sut.Terminate();
 
 			responsibilities.Verify(r => r.Delegate(ClientTask.CloseShell), Times.Once);
 			responsibilities.Verify(r => r.Delegate(ClientTask.DeregisterEvents), Times.Once);
-			responsibilities.Verify(r => r.Delegate(ClientTask.UpdateSessionIntegrity), Times.Once);
+			responsibilities.Verify(r => r.Delegate(ClientTask.UpdateSessionIntegrity), Times.Never);
+			Assert.AreEqual(2, order);
 		}
 
 		[TestMethod]
@@ -93,20 +93,17 @@ namespace SafeExamBrowser.Client.UnitTests
 			responsibilities.Setup(r => r.Delegate(ClientTask.RegisterEvents)).Callback(() => Assert.AreEqual(1, ++order));
 			responsibilities.Setup(r => r.Delegate(ClientTask.ShowShell)).Callback(() => Assert.AreEqual(2, ++order));
 			responsibilities.Setup(r => r.Delegate(ClientTask.AutoStartApplications)).Callback(() => Assert.AreEqual(3, ++order));
-			responsibilities.Setup(r => r.Delegate(ClientTask.ScheduleIntegrityVerification)).Callback(() => Assert.AreEqual(4, ++order));
-			responsibilities.Setup(r => r.Delegate(ClientTask.StartMonitoring)).Callback(() => Assert.AreEqual(5, ++order));
-
-			// Client Ready
-			responsibilities.Setup(r => r.Delegate(ClientTask.VerifySessionIntegrity)).Callback(() => Assert.IsTrue(6 == ++order && clientReady < order));
 
 			sut.TryStart();
 
 			responsibilities.Verify(r => r.Delegate(ClientTask.RegisterEvents), Times.Once);
 			responsibilities.Verify(r => r.Delegate(ClientTask.ShowShell), Times.Once);
 			responsibilities.Verify(r => r.Delegate(ClientTask.AutoStartApplications), Times.Once);
-			responsibilities.Verify(r => r.Delegate(ClientTask.ScheduleIntegrityVerification), Times.Once);
-			responsibilities.Verify(r => r.Delegate(ClientTask.StartMonitoring), Times.Once);
-			responsibilities.Verify(r => r.Delegate(ClientTask.VerifySessionIntegrity), Times.Once);
+			responsibilities.Verify(r => r.Delegate(ClientTask.ScheduleIntegrityVerification), Times.Never);
+			responsibilities.Verify(r => r.Delegate(ClientTask.StartMonitoring), Times.Never);
+			responsibilities.Verify(r => r.Delegate(ClientTask.VerifySessionIntegrity), Times.Never);
+			Assert.AreEqual(3, order);
+			Assert.AreEqual(order, clientReady);
 		}
 
 		[TestMethod]

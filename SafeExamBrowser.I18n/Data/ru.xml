@@ -203,6 +203,9 @@
     <Entry key="LockScreen_EaseOfAccessTerminateOption">
         Завершить работу Safe Exam Browser. ВНИМАНИЕ: Сохранить данные или выполнить какие-либо дальнейшие действия будет невозможно, завершение работы будет инициировано немедленно!
     </Entry>
+    <Entry key="LockScreen_RuntimeIntegrityMessage">
+        Целостность системы Safe Exam Browser нарушена! Чтобы разблокировать SEB, введите правильный пароль разблокировки.
+    </Entry>
     <Entry key="LockScreen_SessionIntegrityMessage">
         Последний сеанс с текущей активной конфигурацией или URL-адресом запуска не был завершен должным образом! Пожалуйста, введите правильный пароль, чтобы разблокировать SEB.
     </Entry>
@@ -386,6 +389,12 @@
     </Entry>
     <Entry key="MessageBox_PageReloadConfirmationTitle">
         Перезарядить?
+    </Entry>
+    <Entry key="MessageBox_ProctoringInitializationFailure">
+        Инициализация функции контроля прохождения экзамена завершилась неудачно (например, из-за ошибки соединения). Для получения дополнительной информации ознакомьтесь с файлами журналов. SEB сейчас завершит работу...
+    </Entry>
+    <Entry key="MessageBox_ProctoringInitializationFailureTitle">
+        Сбой инициализации системы контроля
     </Entry>
     <Entry key="MessageBox_Quit">
         Вы хотите выйти из SEB?
@@ -637,7 +646,7 @@
     <Entry key="OperationStatus_ValidateVirtualMachinePolicy">
         Проверка политики виртуальной машины
     </Entry>
-    <Entry key="OperationStatus_VerifyApplicationIntegrity">
+    <Entry key="OperationStatus_VerifyIntegrity">
         Проверка целостности
     </Entry>
     <Entry key="OperationStatus_VerifySessionIntegrity">

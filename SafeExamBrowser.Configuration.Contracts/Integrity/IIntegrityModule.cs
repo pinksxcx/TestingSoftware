@@ -24,6 +24,11 @@ namespace SafeExamBrowser.Configuration.Contracts.Integrity
 		void ClearSession(string configurationKey, string startUrl);
 
 		/// <summary>
+		/// Indicates whether the current user session is a remote session.
+		/// </summary>
+		bool IsRemoteSession();
+
+		/// <summary>
 		/// Indicates whether the computer system is a virtual machine and if so, provides its manufacturer and probability.
 		/// </summary>
 		bool IsVirtualMachine(out string manufacturer, out int probability);
@@ -39,9 +44,14 @@ namespace SafeExamBrowser.Configuration.Contracts.Integrity
 		bool TryCalculateBrowserExamKey(string configurationKey, string salt, out string browserExamKey);
 
 		/// <summary>
-		/// Attempts to verify the code signature.
+		/// Attempts to verify the application integrity.
 		/// </summary>
-		bool TryVerifyCodeSignature(out bool isValid);
+		bool TryVerifyApplicationIntegrity(out bool isValid);
+
+		/// <summary>
+		/// Attempts to verify the runtime integrity.
+		/// </summary>
+		bool TryVerifyRuntimeIntegrity(out RuntimeIntegrityViolation violations);
 
 		/// <summary>
 		/// Attempts to verify the integrity for the specified session.

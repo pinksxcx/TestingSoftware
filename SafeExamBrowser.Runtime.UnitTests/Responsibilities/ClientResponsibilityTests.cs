@@ -51,7 +51,7 @@ namespace SafeExamBrowser.Runtime.UnitTests.Responsibilities
 		}
 
 		[TestMethod]
-		public void ClientProcess_MustShutdownWhenClientTerminated()
+		public void ClientProcess_MustShutdownSilentlyWhenClientTerminated()
 		{
 			sut.Assume(RuntimeTask.RegisterSessionEvents);
 			clientProcess.Raise(c => c.Terminated += null, -1);
@@ -61,7 +61,7 @@ namespace SafeExamBrowser.Runtime.UnitTests.Responsibilities
 				It.IsAny<TextKey>(),
 				It.IsAny<MessageBoxAction>(),
 				It.Is<MessageBoxIcon>(i => i == MessageBoxIcon.Error),
-				It.IsAny<IWindow>()), Times.Once);
+				It.IsAny<IWindow>()), Times.Never);
 			shutdown.Verify(s => s(), Times.Once);
 		}
 

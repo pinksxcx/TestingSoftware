@@ -204,6 +204,9 @@
     <Entry key="LockScreen_EaseOfAccessTerminateOption">
         Sulge Safe Exam Browser. HOIATUS: andmete salvestamise ega edasiste toimingute tegemise võimalust ei ole, sulgemine käivitatakse kohe!
     </Entry>
+    <Entry key="LockScreen_RuntimeIntegrityMessage">
+        Safe Exam Browser’i töökindlus on ohustatud! SEB-i lukustuse tühistamiseks sisestage palun õige parool.
+    </Entry>
     <Entry key="LockScreen_SessionIntegrityMessage">
         Viimast seanssi hetkel aktiivse seadistuse või algus-URL-iga ei suletud korrektselt! Palun sisestage SEB'i avamiseks õige parool.
     </Entry>
@@ -386,6 +389,12 @@
     </Entry>
     <Entry key="MessageBox_PageReloadConfirmationTitle">
         Kas laadida uuesti?
+    </Entry>
+    <Entry key="MessageBox_ProctoringInitializationFailure">
+        Eksamijärelevalve funktsiooni algseadistamine ebaõnnestus (nt ühendusvea tõttu). Lisateabe saamiseks vaadake palun logifaile. SEB sulgeb nüüd süsteemi...
+    </Entry>
+    <Entry key="MessageBox_ProctoringInitializationFailureTitle">
+        Järelevalve algatamise ebaõnnestumine
     </Entry>
     <Entry key="MessageBox_Quit">
         Kas soovid SEB'ist väljuda?
@@ -636,7 +645,7 @@
     <Entry key="OperationStatus_ValidateVirtualMachinePolicy">
         Virtuaalmasina poliitika kinnitamine
     </Entry>
-    <Entry key="OperationStatus_VerifyApplicationIntegrity">
+    <Entry key="OperationStatus_VerifyIntegrity">
         Terviklikkuse kontrollimine
     </Entry>
     <Entry key="OperationStatus_VerifySessionIntegrity">
