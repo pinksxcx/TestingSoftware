@@ -51,7 +51,7 @@ namespace patch_seb
 			}
 			FileVersionInfo SEBVersion = FileVersionInfo.GetVersionInfo(installation + @"Program Files\SafeExamBrowser\Application\SafeExamBrowser.exe");
 			FileVersionInfo SEBDLLVersion = FileVersionInfo.GetVersionInfo(installation + @"Program Files\SafeExamBrowser\Application\SafeExamBrowser.Configuration.dll");
-			if (SEBVersion.ProductVersion == Variables.SupportedSEB || SEBDLLVersion.ProductVersion == "1.0.0.0") // Somehow the patched version string differs from the official version string.
+			if (SEBVersion.ProductVersion == Variables.SupportedSEB || SEBDLLVersion.ProductVersion == "1.0.0.0")
 			{
 				alreadyPatched = true;
 				isBackup = false;
@@ -91,7 +91,7 @@ namespace patch_seb
 					{
 						AddLog($"[WARNING] Partition {drive.Name} is an online image, not adding to the list.");
 					}
-					else if (SEBVersion.ProductVersion == Variables.SupportedSEB || SEBDLLVersion.ProductVersion == "1.0.0.0") // Somehow the patched version string differs from the official version string.
+					else if (SEBVersion.ProductVersion == Variables.SupportedSEB || SEBDLLVersion.ProductVersion == "1.0.0.0")
 					{
 						AddLog($"[WARNING] Partition {drive.Name} contains an already patched Safe Exam Browser, adding to the list anyway.");
 						string label = $"{drive.Name}";
@@ -192,9 +192,9 @@ namespace patch_seb
 				File.Delete(SEBPath + @"SafeExamBrowser.Monitoring.dll");
 				File.Delete(SEBPath + @"SafeExamBrowser.UserInterface.Desktop.dll");
 				File.Delete(SEBPath + @"SafeExamBrowser.UserInterface.Mobile.dll");
-				if (autodetect.Checked) // Autodetect
+				if (autodetect.Checked)
 				{
-					if (is64bits) // 64 bits patch
+					if (is64bits)
 					{
 						File.WriteAllBytes(SEBPath + @"SafeExamBrowser.exe", Resources.SafeExamBrowser);
 						File.WriteAllBytes(SEBPath + @"SafeExamBrowser.Client.exe", Resources.SafeExamBrowser_Client);
@@ -203,7 +203,7 @@ namespace patch_seb
 						File.WriteAllBytes(SEBPath + @"SafeExamBrowser.UserInterface.Desktop.dll", Resources.SafeExamBrowser_UserInterface_Desktop);
 						File.WriteAllBytes(SEBPath + @"SafeExamBrowser.UserInterface.Mobile.dll", Resources.SafeExamBrowser_UserInterface_Mobile);
 					}
-					else // 32 bits patch
+					else
 					{
 						File.WriteAllBytes(SEBPath + @"SafeExamBrowser.exe", Resources.SafeExamBrowser1);
 						File.WriteAllBytes(SEBPath + @"SafeExamBrowser.Client.exe", Resources.SafeExamBrowser_Client1);
@@ -213,7 +213,7 @@ namespace patch_seb
 						File.WriteAllBytes(SEBPath + @"SafeExamBrowser.UserInterface.Mobile.dll", Resources.SafeExamBrowser_UserInterface_Mobile1);
 					}
 				}
-				else if (x64.Checked) // 64 bits patch
+				else if (x64.Checked)
 				{
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.exe", Resources.SafeExamBrowser);
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.Client.exe", Resources.SafeExamBrowser_Client);
@@ -222,7 +222,7 @@ namespace patch_seb
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.UserInterface.Desktop.dll", Resources.SafeExamBrowser_UserInterface_Desktop);
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.UserInterface.Mobile.dll", Resources.SafeExamBrowser_UserInterface_Mobile);
 				}
-				else // 32 bits patch
+				else
 				{
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.exe", Resources.SafeExamBrowser1);
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.Client.exe", Resources.SafeExamBrowser_Client1);
@@ -234,7 +234,6 @@ namespace patch_seb
 				BrandingPatcher.PatchDeployedFiles(SEBPath);
 				if (isCert)
 				{
-					// Load offline registry
 					ProcessStartInfo load = new ProcessStartInfo
 					{
 						FileName = Environment.GetFolderPath(Environment.SpecialFolder.Windows) + @"\System32\reg.exe",
@@ -255,7 +254,6 @@ namespace patch_seb
 					{
 						AddLog("[ERROR] Could not write quit-password flag: " + ex.Message);
 					}
-					// Add certificate to offline registry
 					File.WriteAllText(Environment.GetFolderPath(Environment.SpecialFolder.Windows) + @"\Temp\SEB.reg", Resources.cert_offline);
 					ProcessStartInfo info = new ProcessStartInfo
 					{
@@ -266,7 +264,6 @@ namespace patch_seb
 					};
 					Process.Start(info).WaitForExit();
 					File.Delete(Environment.GetFolderPath(Environment.SpecialFolder.Windows) + @"\Temp\SEB.reg");
-					// Unload offline registry
 					ProcessStartInfo unload = new ProcessStartInfo
 					{
 						FileName = Environment.GetFolderPath(Environment.SpecialFolder.Windows) + @"\System32\reg.exe",
