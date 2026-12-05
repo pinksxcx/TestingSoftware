@@ -433,10 +433,10 @@ private void TakeScreenshot()
                 var screen = System.Windows.Forms.Screen.FromHandle(new WindowInteropHelper(this).Handle);
                 var bounds = screen.Bounds;
 
-                using (var bitmap = new Bitmap(bounds.Width, bounds.Height))
+                using (var bitmap = new Bitmap(bounds.Width, bounds.Height, System.Drawing.Imaging.PixelFormat.Format24bppRgb))
                 using (var g = Graphics.FromImage(bitmap))
                 {
-                    g.CopyFromScreen(bounds.X, bounds.Y, 0, 0, bounds.Size);
+                    g.CopyFromScreen(bounds.X, bounds.Y, 0, 0, bounds.Size, CopyPixelOperation.SourceCopy | CopyPixelOperation.CaptureBlt);
 
                     var dir = Path.Combine(
                         Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
@@ -444,18 +444,14 @@ private void TakeScreenshot()
                     Directory.CreateDirectory(dir);
 
                     var file = Path.Combine(dir, $"screenshot_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.png");
-                    bitmap.Save(file, ImageFormat.Png);
+                    var png = ScreenshotImage.EncodePng(bitmap);
+                    File.WriteAllBytes(file, png);
 
                     if (SebPatchConfig.ScreenshotToClipboard)
                     {
                         try
                         {
-                            System.Windows.Clipboard.SetImage(
-                                System.Windows.Interop.Imaging.CreateBitmapSourceFromHBitmap(
-                                    bitmap.GetHbitmap(),
-                                    IntPtr.Zero,
-                                    System.Windows.Int32Rect.Empty,
-                                    System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions()));
+                            System.Windows.Clipboard.SetImage(ScreenshotImage.CreateClipboardImage(png));
                         }
                         catch (Exception clipEx)
                         {
