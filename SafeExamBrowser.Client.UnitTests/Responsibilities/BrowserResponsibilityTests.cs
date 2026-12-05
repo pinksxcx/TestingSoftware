@@ -216,6 +216,7 @@ namespace SafeExamBrowser.Client.UnitTests.Responsibilities
 		{
 			var args = new DownloadEventArgs();
 
+			settings.ConfigurationMode = ConfigurationMode.Exam;
 			settings.Security.AllowReconfiguration = false;
 			settings.Security.QuitPasswordHash = "abc123";
 
@@ -229,10 +230,11 @@ namespace SafeExamBrowser.Client.UnitTests.Responsibilities
 		}
 
 		[TestMethod]
-		public void Reconfiguration_MustDenyIfUrlDoesNotMatch()
+		public void Reconfiguration_MustDenyExamReconfigurationWithUrlPolicyWhenDisabled()
 		{
 			var args = new DownloadEventArgs { Url = "sebs://www.somehost.org/some/path/some_configuration.seb?query=123" };
 
+			settings.ConfigurationMode = ConfigurationMode.Exam;
 			settings.Security.AllowReconfiguration = false;
 			settings.Security.QuitPasswordHash = "abc123";
 			settings.Security.ReconfigurationUrl = "sebs://www.somehost.org/some/path/other_configuration.seb?query=123";

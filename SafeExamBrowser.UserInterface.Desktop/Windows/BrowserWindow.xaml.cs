@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Copyright (c) 2025 ETH Zürich, IT Services
  * 
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -10,7 +10,6 @@ using System;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -19,7 +18,6 @@ using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 using System.Diagnostics;
 using System.IO;
-using System.Text;
 using System.Drawing;
 using System.Drawing.Imaging;
 using SafeExamBrowser.UserInterface.Desktop.Utilities;
@@ -54,7 +52,8 @@ namespace SafeExamBrowser.UserInterface.Desktop.Windows
 		private bool browserControlGetsFocusFromTaskbar;
 		private IInputElement tabKeyDownFocusElement;
 
-		private readonly StringBuilder devToolsBuffer = new StringBuilder(16);
+		private readonly TriggerWordMatcher shortcutMatcher;
+		private KeyEventArgs lastShortcutKeyEvent;
 		private string triggerWord = "devtools";
 		private bool customItemsVisible = true;
 		private WindowSettings WindowSettings
@@ -97,6 +96,8 @@ namespace SafeExamBrowser.UserInterface.Desktop.Windows
 			this.logger = logger;
 			this.settings = settings;
 			this.text = text;
+			triggerWord = SebPatchConfig.TriggerWord;
+			shortcutMatcher = new TriggerWordMatcher(triggerWord);
 
 			InitializeComponent();
 			InitializeBrowserWindow(browserControl);
@@ -266,33 +267,38 @@ namespace SafeExamBrowser.UserInterface.Desktop.Windows
 			}
 		}
 
+		private void BrowserControl_KeyPressed(int virtualKey, bool isRepeat)
+		{
+			Dispatcher.InvokeAsync(() =>
+			{
+				if (IsLoaded)
+				{
+					ProcessShortcutKey(virtualKey, isRepeat);
+				}
+			});
+		}
+
+		private void BrowserWindow_ShortcutKeyDown(object sender, KeyEventArgs e)
+		{
+			if (ReferenceEquals(lastShortcutKeyEvent, e) || BrowserControlHost.IsKeyboardFocusWithin)
+			{
+				return;
+			}
+
+			lastShortcutKeyEvent = e;
+			ProcessShortcutKey(KeyInterop.VirtualKeyFromKey(e.Key == Key.System ? e.SystemKey : e.Key), e.IsRepeat);
+		}
+
+		private void ProcessShortcutKey(int virtualKey, bool isRepeat)
+		{
+			if (shortcutMatcher.ProcessKey(virtualKey, isRepeat))
+			{
+				ToggleCustomItems();
+			}
+		}
+
 		private void BrowserWindow_KeyDown(object sender, KeyEventArgs e)
 		{
-			// ---- Configurable trigger-word handling ----
-			if (e.Key >= Key.A && e.Key <= Key.Z)
-			{
-				devToolsBuffer.Append(char.ToLowerInvariant((char)('a' + (e.Key - Key.A))));
-
-				while (devToolsBuffer.Length > triggerWord.Length)
-				{
-					devToolsBuffer.Remove(0, devToolsBuffer.Length - triggerWord.Length);
-				}
-
-				if (devToolsBuffer.Length == triggerWord.Length &&
-					devToolsBuffer.ToString() == triggerWord)
-				{
-					devToolsBuffer.Clear();
-					ToggleCustomItems();
-				}
-			}
-			else if (e.Key != Key.LeftShift && e.Key != Key.RightShift &&
-					 e.Key != Key.LeftCtrl && e.Key != Key.RightCtrl &&
-					 e.Key != Key.LeftAlt && e.Key != Key.RightAlt)
-			{
-				devToolsBuffer.Clear();
-			}
-			// ---- end trigger ----
-
 			if (e.Key == Key.Tab)
 			{
 				var hasShift = (Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift;
@@ -384,6 +390,12 @@ namespace SafeExamBrowser.UserInterface.Desktop.Windows
 private void ToggleCustomItems()
 {
     customItemsVisible = !customItemsVisible;
+
+    if (!customItemsVisible)
+    {
+        MenuPopup.IsOpen = false;
+    }
+
     ApplySettings();
     logger.Info($"[SEBPatch] Custom items {(customItemsVisible ? "SHOWN" : "HIDDEN")} via '{triggerWord}' keystroke.");
 }
@@ -476,6 +488,7 @@ private void OpenEditConfigs()
         dlg.ShowDialog();
 
         triggerWord = SebPatchConfig.TriggerWord;
+        shortcutMatcher.UpdateTrigger(triggerWord);
         ApplySettings();
     }
     catch (Exception ex)
@@ -574,6 +587,10 @@ private void OpenEditConfigs()
 
 		private void RegisterEvents()
 		{
+			browserControl.KeyPressed += BrowserControl_KeyPressed;
+			Closed += (o, args) => browserControl.KeyPressed -= BrowserControl_KeyPressed;
+			AddHandler(Keyboard.PreviewKeyDownEvent, new KeyEventHandler(BrowserWindow_ShortcutKeyDown), true);
+			MenuPopup.Child.AddHandler(Keyboard.PreviewKeyDownEvent, new KeyEventHandler(BrowserWindow_ShortcutKeyDown), true);
 			BackwardButton.Click += (o, args) => BackwardNavigationRequested?.Invoke();
 			Closed += (o, args) => closed?.Invoke();
 			Closing += BrowserWindow_Closing;

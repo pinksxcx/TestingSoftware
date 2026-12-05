@@ -204,9 +204,10 @@ namespace SafeExamBrowser.Server
 		public void Initialize(ServerSettings settings)
 		{
 			this.settings = settings;
+			this.settings.ApiEndpoint = sanitizer.SanitizeApiEndpoint(settings.ApiEndpoint);
 
 			httpClient = new HttpClient();
-			httpClient.BaseAddress = sanitizer.Sanitize(settings.ServerUrl);
+			httpClient.BaseAddress = sanitizer.SanitizeBaseAddress(settings.ServerUrl);
 
 			if (settings.RequestTimeout > 0)
 			{
@@ -373,7 +374,7 @@ namespace SafeExamBrowser.Server
 		{
 			try
 			{
-				while (!logContent.IsEmpty)
+				for (var count = 0; !logContent.IsEmpty && count < 10; count++)
 				{
 					if (logContent.TryDequeue(out var c) && c is ILogMessage message)
 					{

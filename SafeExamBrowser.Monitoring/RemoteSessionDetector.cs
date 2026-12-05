@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Copyright (c) 2025 ETH Zürich, IT Services
  * 
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -7,6 +7,7 @@
  */
 
 using System.Windows.Forms;
+using SafeExamBrowser.Configuration.Contracts.Integrity;
 using SafeExamBrowser.Logging.Contracts;
 using SafeExamBrowser.Monitoring.Contracts;
 
@@ -14,11 +15,13 @@ namespace SafeExamBrowser.Monitoring
 {
 	public class RemoteSessionDetector : IRemoteSessionDetector
 	{
+		private readonly IIntegrityModule integrityModule;
 		private readonly ILogger logger;
 
-		public RemoteSessionDetector(ILogger logger)
+		public RemoteSessionDetector(IIntegrityModule integrityModule, ILogger logger)
 		{
 			this.logger = logger;
+			this.integrityModule = integrityModule;
 		}
 
 		public bool IsRemoteSession()

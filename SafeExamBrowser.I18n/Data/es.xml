@@ -204,6 +204,9 @@
     <Entry key="LockScreen_EaseOfAccessTerminateOption">
         Finalizar Safe Exam Browser. ADVERTENCIA: No habrá posibilidad de guardar datos o realizar ninguna otra acción, ¡el cierre se iniciará inmediatamente!
     </Entry>
+    <Entry key="LockScreen_RuntimeIntegrityMessage">
+        ¡La integridad de ejecución de Safe Exam Browser se ha visto comprometida! Para desbloquear SEB, introduce la contraseña de desbloqueo correcta.
+    </Entry>
     <Entry key="LockScreen_SessionIntegrityMessage">
         La última sesión con la configuración activa o la URL de inicio no se ha cerrado correctamente. Por favor, introduzca la contraseña correcta para desbloquear SEB.
     </Entry>
@@ -386,6 +389,12 @@
     </Entry>
     <Entry key="MessageBox_PageReloadConfirmationTitle">
         ¿Recargar?
+    </Entry>
+    <Entry key="MessageBox_ProctoringInitializationFailure">
+        La inicialización de la función de supervisión ha fallado (por ejemplo, debido a un error de conexión). Consulta los archivos de registro para obtener más información. SEB se va a cerrar ahora...
+    </Entry>
+    <Entry key="MessageBox_ProctoringInitializationFailureTitle">
+        Error en la inicialización de la supervisión
     </Entry>
     <Entry key="MessageBox_Quit">
         ¿Quiere terminar SEB?
@@ -636,7 +645,7 @@
     <Entry key="OperationStatus_ValidateVirtualMachinePolicy">
         Validación de la política de máquinas virtuales
     </Entry>
-    <Entry key="OperationStatus_VerifyApplicationIntegrity">
+    <Entry key="OperationStatus_VerifyIntegrity">
         Verificación de la integridad
     </Entry>
     <Entry key="OperationStatus_VerifySessionIntegrity">

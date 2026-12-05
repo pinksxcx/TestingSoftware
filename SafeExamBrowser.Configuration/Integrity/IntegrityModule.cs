@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Copyright (c) 2025 ETH Zürich, IT Services
  *
  * This Source Code Form is subject to the terms of the Mozilla Public
@@ -74,9 +74,29 @@ namespace SafeExamBrowser.Configuration.Integrity
 			}
 		}
 
+		public bool IsRemoteSession()
+		{
+			var isRemoteSession = false;
+
+			try
+			{
+				isRemoteSession = Native.IsRemoteSession();
+			}
+			catch (DllNotFoundException)
+			{
+				logger.Warn("Integrity module is not available!");
+			}
+			catch (Exception e)
+			{
+				logger.Error("Unexpected error while attempting to query remote session status!", e);
+			}
+
+			return isRemoteSession;
+		}
+
 		public bool IsVirtualMachine(out string manufacturer, out int probability)
 		{
-			var isVm = false;
+			var isVirtualMachine = false;
 
 			manufacturer = "To Be Filled By O.E.M.";
 			probability = 0;
@@ -100,7 +120,7 @@ namespace SafeExamBrowser.Configuration.Integrity
 			//	logger.Error("Unexpected error while attempting to query virtual machine information!", e);
 			//}
 
-			return isVm;
+			return isVirtualMachine;
 		}
 
 		public bool TryCalculateAppSignatureKey(string connectionToken, string salt, out string appSignatureKey)
@@ -109,7 +129,7 @@ namespace SafeExamBrowser.Configuration.Integrity
 
 			try
 			{
-				appSignatureKey = CalculateAppSignatureKey(connectionToken, salt);
+				appSignatureKey = Native.CalculateAppSignatureKey(connectionToken, salt);
 			}
 			catch (DllNotFoundException)
 			{
@@ -135,7 +155,7 @@ namespace SafeExamBrowser.Configuration.Integrity
 				}
 				else
 				{
-				browserExamKey = CalculateBrowserExamKey(configurationKey, salt);
+					browserExamKey = Native.CalculateBrowserExamKey(configurationKey, salt);
 			}
 			}
 			catch (DllNotFoundException)
@@ -150,7 +170,7 @@ namespace SafeExamBrowser.Configuration.Integrity
 			return browserExamKey != default;
 		}
 
-		public bool TryVerifyCodeSignature(out bool isValid)
+		public bool TryVerifyApplicationIntegrity(out bool isValid)
 		{
 			var success = false;
 
@@ -169,6 +189,37 @@ namespace SafeExamBrowser.Configuration.Integrity
 			catch (Exception e)
 			{
 				logger.Error("Unexpected error while attempting to verify code signature!", e);
+			}
+
+			return success;
+		}
+
+		public bool TryVerifyRuntimeIntegrity(out RuntimeIntegrityViolation violations)
+		{
+			var success = false;
+
+			violations = default;
+
+			try
+			{
+				var behaviorValid = Native.VerifyRuntimeBehavior(out var details);
+				var componentsValid = Native.VerifyRuntimeComponents(out var data, out var count);
+
+				LogRuntimeBehaviorViolation(details);
+				LogRuntimeComponentsViolation(data, count);
+
+				violations |= !behaviorValid ? RuntimeIntegrityViolation.Behavior : violations;
+				violations |= !componentsValid ? RuntimeIntegrityViolation.Components : violations;
+
+				success = true;
+			}
+			catch (DllNotFoundException)
+			{
+				logger.Warn("Integrity module is not available!");
+			}
+			catch (Exception e)
+			{
+				logger.Error("Unexpected error while attempting to verify runtime integrity!", e);
 			}
 
 			return success;
@@ -195,6 +246,35 @@ namespace SafeExamBrowser.Configuration.Integrity
 			return success;
 		}
 
+		private void LogRuntimeBehaviorViolation(IntPtr details)
+		{
+			if (details != IntPtr.Zero)
+			{
+				var raw = Marshal.PtrToStringBSTR(details);
+				var item = string.Join(" ", raw.ToCharArray().Select(c => Convert.ToInt32(c)));
+
+				logger.Warn($"Runtime Behavior Violation: {item}");
+
+				Marshal.FreeBSTR(details);
+			}
+		}
+
+		private void LogRuntimeComponentsViolation(IntPtr data, int count)
+		{
+			for (var index = 0; index < count; index++)
+			{
+				var pointer = Marshal.ReadIntPtr(data, index * IntPtr.Size);
+				var raw = Marshal.PtrToStringBSTR(pointer);
+				var item = string.Join(" ", raw.ToCharArray().Select(c => Convert.ToInt32(c)));
+
+				logger.Warn($"Runtime Component Violation #{index}: {item}");
+
+				Marshal.FreeBSTR(pointer);
+			}
+
+			Marshal.FreeCoTaskMem(data);
+		}
+
 		private bool TryReadSessionCache(out IList<(string configurationKey, string startUrl)> sessions)
 		{
 			var success = false;
@@ -210,9 +290,7 @@ namespace SafeExamBrowser.Configuration.Integrity
 					using (var stream = new CryptoStream(file, aes.CreateDecryptor(SESSION_DATA_KEY, SESSION_DATA_IV), CryptoStreamMode.Read))
 					using (var reader = new StreamReader(stream))
 					{
-						var line = reader.ReadLine();
-
-						if (line != default)
+						for (var line = reader.ReadLine(); line != default; line = reader.ReadLine())
 						{
 							var session = line.Split(new string[] { SESSION_DATA_SEPARATOR }, StringSplitOptions.None);
 							var configurationKey = session[0];
@@ -272,18 +350,30 @@ namespace SafeExamBrowser.Configuration.Integrity
 			return success;
 		}
 
-		[DllImport(DLL_NAME, CallingConvention = CallingConvention.Cdecl)]
-		[return: MarshalAs(UnmanagedType.BStr)]
-		private static extern string CalculateAppSignatureKey(string connectionToken, string salt);
+		private static class Native
+		{
+			[DllImport(DLL_NAME, CallingConvention = CallingConvention.Cdecl)]
+			[return: MarshalAs(UnmanagedType.BStr)]
+			internal static extern string CalculateAppSignatureKey(string connectionToken, string salt);
 
-		[DllImport(DLL_NAME, CallingConvention = CallingConvention.Cdecl)]
-		[return: MarshalAs(UnmanagedType.BStr)]
-		private static extern string CalculateBrowserExamKey(string configurationKey, string salt);
+			[DllImport(DLL_NAME, CallingConvention = CallingConvention.Cdecl)]
+			[return: MarshalAs(UnmanagedType.BStr)]
+			internal static extern string CalculateBrowserExamKey(string configurationKey, string salt);
 
-		[DllImport(DLL_NAME, CallingConvention = CallingConvention.Cdecl)]
-		private static extern bool IsVirtualMachine(out IntPtr manufacturer, out int probability);
+			[DllImport(DLL_NAME, CallingConvention = CallingConvention.Cdecl)]
+			internal static extern bool IsRemoteSession();
 
-		[DllImport(DLL_NAME, CallingConvention = CallingConvention.Cdecl)]
-		private static extern bool VerifyCodeSignature();
+			[DllImport(DLL_NAME, CallingConvention = CallingConvention.Cdecl)]
+			internal static extern bool IsVirtualMachine(out IntPtr manufacturer, out int probability);
+
+			[DllImport(DLL_NAME, CallingConvention = CallingConvention.Cdecl)]
+			internal static extern bool VerifyApplicationIntegrity();
+
+			[DllImport(DLL_NAME, CallingConvention = CallingConvention.Cdecl)]
+			internal static extern bool VerifyRuntimeBehavior(out IntPtr details);
+
+			[DllImport(DLL_NAME, CallingConvention = CallingConvention.Cdecl)]
+			internal static extern bool VerifyRuntimeComponents(out IntPtr data, out int count);
+		}
 	}
 }

@@ -14,14 +14,14 @@ using SafeExamBrowser.Logging.Contracts;
 
 namespace SafeExamBrowser.Runtime.Operations.Bootstrap
 {
-	internal class ApplicationIntegrityOperation : IOperation
+	internal class IntegrityOperation : IOperation
 	{
 		private readonly IIntegrityModule module;
 		private readonly ILogger logger;
 
 		public event StatusChangedEventHandler StatusChanged;
 
-		public ApplicationIntegrityOperation(IIntegrityModule module, ILogger logger)
+		public IntegrityOperation(IIntegrityModule module, ILogger logger)
 		{
 			this.module = module;
 			this.logger = logger;
@@ -29,10 +29,23 @@ namespace SafeExamBrowser.Runtime.Operations.Bootstrap
 
 		public OperationResult Perform()
 		{
-			logger.Info($"Attempting to verify application integrity...");
-			StatusChanged?.Invoke(TextKey.OperationStatus_VerifyApplicationIntegrity);
+			logger.Info("Attempting to verify application and runtime integrity...");
+			StatusChanged?.Invoke(TextKey.OperationStatus_VerifyIntegrity);
 
-			if (module.TryVerifyCodeSignature(out var isValid))
+			VerifyApplicationIntegrity();
+			VerifyRuntimeIntegrity();
+
+			return OperationResult.Success;
+		}
+
+		public OperationResult Revert()
+		{
+			return OperationResult.Success;
+		}
+
+		private void VerifyApplicationIntegrity()
+		{
+			if (module.TryVerifyApplicationIntegrity(out var isValid))
 			{
 				if (isValid)
 				{
@@ -47,13 +60,31 @@ namespace SafeExamBrowser.Runtime.Operations.Bootstrap
 			{
 				logger.Warn("Failed to verify application integrity!");
 			}
-
-			return OperationResult.Success;
 		}
 
-		public OperationResult Revert()
+		private bool VerifyRuntimeIntegrity()
 		{
-			return OperationResult.Success;
+			var valid = false;
+
+			if (module.TryVerifyRuntimeIntegrity(out var violations))
+			{
+				valid = violations == RuntimeIntegrityViolation.None;
+
+				if (valid)
+				{
+					logger.Info("Runtime integrity successfully verified.");
+				}
+				else
+				{
+					logger.Warn($"Runtime integrity is compromised ({violations:G})!");
+				}
+			}
+			else
+			{
+				logger.Warn("Failed to verify runtime integrity!");
+			}
+
+			return valid;
 		}
 	}
 }

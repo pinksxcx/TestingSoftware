@@ -204,6 +204,9 @@
     <Entry key="LockScreen_EaseOfAccessTerminateOption">
         Safe Exam Browser beenden. WARNUNG: Sie werden keine Möglichkeit haben, Daten zu speichern oder weitere Aktionen auszuführen, SEB wird sofort beendet!
     </Entry>
+    <Entry key="LockScreen_RuntimeIntegrityMessage">
+        Die Laufzeitintegrität von Safe Exam Browser wurde kompromittiert! Geben Sie bitte das korrekte Passwort ein, um SEB zu entsperren.
+    </Entry>
     <Entry key="LockScreen_SessionIntegrityMessage">
         Die letzte Sitzung mit der momentan aktiven Konfiguration oder Start-URL wurde nicht ordnungsgemäss beendet! Geben Sie bitte das korrekte Passwort ein, um SEB zu entsperren.
     </Entry>
@@ -386,6 +389,12 @@
     </Entry>
     <Entry key="MessageBox_PageReloadConfirmationTitle">
         Neu laden?
+    </Entry>
+    <Entry key="MessageBox_ProctoringInitializationFailure">
+        Die Initialisierung der Fernüberwachung ist fehlgeschlagen (z. B. aufgrund eines Verbindungsfehlers). Bitte konsultieren Sie das Applikations-Protokoll für mehr Informationen. SEB wird sich nun beenden...
+    </Entry>
+    <Entry key="MessageBox_ProctoringInitializationFailureTitle">
+        Initialisierungsfehler der Fernüberwachung
     </Entry>
     <Entry key="MessageBox_Quit">
         Möchten Sie SEB beenden?
@@ -636,7 +645,7 @@
     <Entry key="OperationStatus_ValidateVirtualMachinePolicy">
         Validiere Richtlinie für virtuelle Maschinen
     </Entry>
-    <Entry key="OperationStatus_VerifyApplicationIntegrity">
+    <Entry key="OperationStatus_VerifyIntegrity">
         Überprüfe Integrität
     </Entry>
     <Entry key="OperationStatus_VerifySessionIntegrity">

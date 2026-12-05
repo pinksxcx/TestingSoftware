@@ -204,6 +204,9 @@
     <Entry key="LockScreen_EaseOfAccessTerminateOption">
         Beëindig de Safe Exam Browser. WAARSCHUWING: er is geen mogelijkheid om gegevens op te slaan of verdere acties uit te voeren, de browser wordt onmiddellijk afgesloten!
     </Entry>
+    <Entry key="LockScreen_RuntimeIntegrityMessage">
+        De integriteit van Safe Exam Browser is aangetast! Om SEB te ontgrendelen, moet u het juiste ontgrendelwachtwoord invoeren.
+    </Entry>
     <Entry key="LockScreen_SessionIntegrityMessage">
         De laatste sessie met de huidige actieve configuratie of start URL is niet goed afgesloten! Voer het juiste wachtwoord in om SEB te ontgrendelen.
     </Entry>
@@ -386,6 +389,12 @@
     </Entry>
     <Entry key="MessageBox_PageReloadConfirmationTitle">
         Herladen?
+    </Entry>
+    <Entry key="MessageBox_ProctoringInitializationFailure">
+        Het initialiseren van de toezichtfunctie is mislukt (bijvoorbeeld vanwege een verbindingsfout). Raadpleeg de logbestanden voor meer informatie. SEB wordt nu afgesloten...
+    </Entry>
+    <Entry key="MessageBox_ProctoringInitializationFailureTitle">
+        Fout bij het initialiseren van het toezicht
     </Entry>
     <Entry key="MessageBox_Quit">
         Wil je SEB sluiten?
@@ -636,7 +645,7 @@
     <Entry key="OperationStatus_ValidateVirtualMachinePolicy">
         Beleid voor virtuele machines aan het valideren
     </Entry>
-    <Entry key="OperationStatus_VerifyApplicationIntegrity">
+    <Entry key="OperationStatus_VerifyIntegrity">
         Integriteit aan het verifiëren
     </Entry>
     <Entry key="OperationStatus_VerifySessionIntegrity">

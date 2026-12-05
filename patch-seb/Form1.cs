@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -134,6 +134,10 @@ namespace patch_seb
 						File.Delete(SEBPath + @"SafeExamBrowser.Configuration.dll.backup");
 					}
 					File.Copy(SEBPath + @"SafeExamBrowser.Configuration.dll", SEBPath + @"SafeExamBrowser.Configuration.dll.backup");
+					foreach (var fileName in new[] { "SafeExamBrowser.Browser.dll", "SafeExamBrowser.UserInterface.Contracts.dll" })
+					{
+						File.Copy(SEBPath + fileName, SEBPath + fileName + ".backup", true);
+					}
 					if (File.Exists(SEBPath + @"SafeExamBrowser.Monitoring.dll.backup"))
 					{
 						File.Delete(SEBPath + @"SafeExamBrowser.Monitoring.dll.backup");
@@ -160,6 +164,8 @@ namespace patch_seb
 				File.Delete(SEBPath + @"SafeExamBrowser.exe");
 				File.Delete(SEBPath + @"SafeExamBrowser.Client.exe");
 				File.Delete(SEBPath + @"SafeExamBrowser.Configuration.dll");
+				File.Delete(SEBPath + @"SafeExamBrowser.Browser.dll");
+				File.Delete(SEBPath + @"SafeExamBrowser.UserInterface.Contracts.dll");
 				File.Delete(SEBPath + @"SafeExamBrowser.Monitoring.dll");
 				File.Delete(SEBPath + @"SafeExamBrowser.UserInterface.Desktop.dll");
 				File.Delete(SEBPath + @"SafeExamBrowser.UserInterface.Mobile.dll");
@@ -168,6 +174,8 @@ namespace patch_seb
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.exe", Resources.SafeExamBrowser);
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.Client.exe", Resources.SafeExamBrowser_Client);
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.Configuration.dll", Resources.SafeExamBrowser_Configuration);
+					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.Browser.dll", Resources.SafeExamBrowser_Browser);
+					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.UserInterface.Contracts.dll", Resources.SafeExamBrowser_UserInterface_Contracts);
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.Monitoring.dll", Resources.SafeExamBrowser_Monitoring);
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.UserInterface.Desktop.dll", Resources.SafeExamBrowser_UserInterface_Desktop);
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.UserInterface.Mobile.dll", Resources.SafeExamBrowser_UserInterface_Mobile);
@@ -177,6 +185,8 @@ namespace patch_seb
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.exe", Resources.SafeExamBrowser1);
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.Client.exe", Resources.SafeExamBrowser_Client1);
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.Configuration.dll", Resources.SafeExamBrowser_Configuration1);
+					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.Browser.dll", Resources.SafeExamBrowser_Browser1);
+					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.UserInterface.Contracts.dll", Resources.SafeExamBrowser_UserInterface_Contracts1);
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.Monitoring.dll", Resources.SafeExamBrowser_Monitoring1);
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.UserInterface.Desktop.dll", Resources.SafeExamBrowser_UserInterface_Desktop1);
 					File.WriteAllBytes(SEBPath + @"SafeExamBrowser.UserInterface.Mobile.dll", Resources.SafeExamBrowser_UserInterface_Mobile1);

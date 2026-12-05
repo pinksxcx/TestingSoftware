@@ -198,7 +198,7 @@ namespace SafeExamBrowser.Client
 			responsibilities.Enqueue(new ApplicationsResponsibility(context, ModuleLogger(nameof(ApplicationsResponsibility))));
 			responsibilities.Enqueue(new BrowserResponsibility(context, coordinator, ModuleLogger(nameof(BrowserResponsibility)), messageBox, runtimeProxy, splashScreen, taskbar));
 			responsibilities.Enqueue(new CommunicationResponsibility(context, coordinator, ModuleLogger(nameof(CommunicationResponsibility)), messageBox, runtimeProxy, shutdown, splashScreen, text, uiFactory));
-			responsibilities.Enqueue(new IntegrityResponsibility(context, ModuleLogger(nameof(IntegrityResponsibility)), text));
+			responsibilities.Enqueue(new IntegrityResponsibility(context, coordinator, ModuleLogger(nameof(IntegrityResponsibility)), text));
 			responsibilities.Enqueue(new MonitoringResponsibility(actionCenter, applicationMonitor, context, coordinator, displayMonitor, explorerShell, ModuleLogger(nameof(MonitoringResponsibility)), sentinel, taskbar, text));
 			responsibilities.Enqueue(new NetworkResponsibility(context, ModuleLogger(nameof(NetworkResponsibility)), networkAdapter, text, uiFactory));
 			responsibilities.Enqueue(new ProctoringResponsibility(context, ModuleLogger(nameof(ProctoringResponsibility)), messageBox, uiFactory));
@@ -325,13 +325,11 @@ namespace SafeExamBrowser.Client
 				context.AppConfig,
 				applicationMonitor,
 				context.Browser,
-				new FileSystem(),
 				ModuleLogger(nameof(ProctoringController)),
 				nativeMethods,
 				context.Server,
-				text,
-				uiFactory);
-			var operation = new ProctoringOperation(actionCenter, context, controller, logger, taskbar, uiFactory);
+				text);
+			var operation = new ProctoringOperation(actionCenter, context, controller, logger, messageBox, splashScreen, taskbar, uiFactory);
 
 			context.Proctoring = controller;
 
@@ -343,7 +341,7 @@ namespace SafeExamBrowser.Client
 			var keyGenerator = new KeyGenerator(context.AppConfig, context.IntegrityModule, ModuleLogger(nameof(KeyGenerator)));
 			var server = new ServerProxy(context.AppConfig, keyGenerator, ModuleLogger(nameof(ServerProxy)), systemInfo, userInfo, powerSupply, networkAdapter);
 			var invigilator = new Invigilator(ModuleLogger(nameof(Invigilator)), server);
-			var operation = new ServerOperation(actionCenter, context, invigilator, logger, server, taskbar, uiFactory);
+			var operation = new ServerOperation(actionCenter, context, invigilator, logger, server, systemInfo, taskbar, uiFactory);
 
 			context.Server = server;
 
