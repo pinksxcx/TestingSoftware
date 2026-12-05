@@ -56,6 +56,7 @@ namespace SafeExamBrowser.UserInterface.Desktop.Windows
 		private KeyEventArgs lastShortcutKeyEvent;
 		private string triggerWord = "devtools";
 		private bool customItemsVisible = true;
+		private bool screenshotInProgress;
 		private WindowSettings WindowSettings
 		{
 			get { return isMainWindow ? settings.MainWindow : settings.AdditionalWindow; }
@@ -422,6 +423,12 @@ private void OpenChatGpt()
 
 private void TakeScreenshot()
 {
+    if (screenshotInProgress)
+    {
+        return;
+    }
+
+    screenshotInProgress = true;
     try
     {
         MenuPopup.IsOpen = false;
@@ -435,13 +442,21 @@ private void TakeScreenshot()
 
                 using (var bitmap = ScreenshotImage.Capture(bounds))
                 {
+                    var preview = ScreenshotImage.CreateClipboardImage(ScreenshotImage.EncodePng(bitmap));
+                    var selector = new ScreenshotRegionWindow(preview, bounds) { Owner = this };
+
+                    if (selector.ShowDialog() != true)
+                    {
+                        return;
+                    }
+
                     var dir = Path.Combine(
                         Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
                         "SEB Screenshots");
                     Directory.CreateDirectory(dir);
 
                     var file = Path.Combine(dir, $"screenshot_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.png");
-                    var png = ScreenshotImage.EncodePng(bitmap);
+                    var png = ScreenshotImage.EncodePng(bitmap, selector.SelectedRegion);
                     File.WriteAllBytes(file, png);
 
                     if (SebPatchConfig.ScreenshotToClipboard)
@@ -463,10 +478,15 @@ private void TakeScreenshot()
             {
                 logger.Error($"[SEBPatch] Screenshot failed: {ex.Message}");
             }
+            finally
+            {
+                screenshotInProgress = false;
+            }
         }, System.Windows.Threading.DispatcherPriority.Background);
     }
     catch (Exception ex)
     {
+        screenshotInProgress = false;
         logger.Error($"[SEBPatch] Screenshot failed: {ex.Message}");
     }
 }

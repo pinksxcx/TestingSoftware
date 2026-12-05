@@ -13,6 +13,7 @@
   <ItemGroup>
     <Compile Include="../SafeExamBrowser.UserInterface.Desktop/Utilities/TriggerWordMatcher.cs" Link="TriggerWordMatcher.cs" />
     <Compile Include="../SafeExamBrowser.UserInterface.Desktop/Utilities/ScreenshotImage.cs" Link="ScreenshotImage.cs" />
+    <Compile Include="../SafeExamBrowser.UserInterface.Desktop/Utilities/ScreenshotRegion.cs" Link="ScreenshotRegion.cs" />
     <Reference Include="System.Drawing" />
     <Reference Include="PresentationCore" />
     <Reference Include="WindowsBase" />

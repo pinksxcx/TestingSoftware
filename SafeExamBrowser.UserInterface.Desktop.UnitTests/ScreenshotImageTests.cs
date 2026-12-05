@@ -12,6 +12,26 @@ namespace SafeExamBrowser.UserInterface.Desktop.UnitTests
     public class ScreenshotImageTests
     {
         [TestMethod]
+        public void CroppedPngContainsOnlySelectedPixels()
+        {
+            using (var bitmap = new Bitmap(4, 3, PixelFormat.Format24bppRgb))
+            {
+                using (var graphics = Graphics.FromImage(bitmap)) graphics.Clear(System.Drawing.Color.Red);
+                bitmap.SetPixel(1, 1, System.Drawing.Color.Lime);
+                bitmap.SetPixel(2, 1, System.Drawing.Color.Blue);
+
+                using (var stream = new MemoryStream(ScreenshotImage.EncodePng(bitmap, new Rectangle(1, 1, 2, 1))))
+                using (var decoded = new Bitmap(stream))
+                {
+                    Assert.AreEqual(2, decoded.Width);
+                    Assert.AreEqual(1, decoded.Height);
+                    Assert.AreEqual(System.Drawing.Color.Lime.ToArgb(), decoded.GetPixel(0, 0).ToArgb());
+                    Assert.AreEqual(System.Drawing.Color.Blue.ToArgb(), decoded.GetPixel(1, 0).ToArgb());
+                }
+            }
+        }
+
+        [TestMethod]
         public void ActualScreenCaptureProducesAnEncodableImage()
         {
             using (var bitmap = ScreenshotImage.Capture(new Rectangle(0, 0, 1, 1)))

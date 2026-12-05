@@ -36,6 +36,14 @@ namespace SafeExamBrowser.UserInterface.Desktop.Utilities
             }
         }
 
+        internal static byte[] EncodePng(Bitmap bitmap, Rectangle region)
+        {
+            using (var cropped = bitmap.Clone(region, PixelFormat.Format24bppRgb))
+            {
+                return EncodePng(cropped);
+            }
+        }
+
         internal static BitmapSource CreateClipboardImage(byte[] png)
         {
             using (var stream = new MemoryStream(png, false))
