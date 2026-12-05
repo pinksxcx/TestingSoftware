@@ -56,6 +56,7 @@ namespace SafeExamBrowser.UserInterface.Desktop.Windows
 		private KeyEventArgs lastShortcutKeyEvent;
 		private string triggerWord = "devtools";
 		private bool customItemsVisible = true;
+		private bool screenshotInProgress;
 		private WindowSettings WindowSettings
 		{
 			get { return isMainWindow ? settings.MainWindow : settings.AdditionalWindow; }
@@ -422,6 +423,12 @@ private void OpenChatGpt()
 
 private void TakeScreenshot()
 {
+    if (screenshotInProgress)
+    {
+        return;
+    }
+
+    screenshotInProgress = true;
     try
     {
         MenuPopup.IsOpen = false;
@@ -433,10 +440,15 @@ private void TakeScreenshot()
                 var screen = System.Windows.Forms.Screen.FromHandle(new WindowInteropHelper(this).Handle);
                 var bounds = screen.Bounds;
 
-                using (var bitmap = new Bitmap(bounds.Width, bounds.Height))
-                using (var g = Graphics.FromImage(bitmap))
+                using (var bitmap = ScreenshotImage.Capture(bounds))
                 {
-                    g.CopyFromScreen(bounds.X, bounds.Y, 0, 0, bounds.Size);
+                    var preview = ScreenshotImage.CreateClipboardImage(ScreenshotImage.EncodePng(bitmap));
+                    var selector = new ScreenshotRegionWindow(preview, bounds) { Owner = this };
+
+                    if (selector.ShowDialog() != true)
+                    {
+                        return;
+                    }
 
                     var dir = Path.Combine(
                         Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
@@ -444,18 +456,14 @@ private void TakeScreenshot()
                     Directory.CreateDirectory(dir);
 
                     var file = Path.Combine(dir, $"screenshot_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.png");
-                    bitmap.Save(file, ImageFormat.Png);
+                    var png = ScreenshotImage.EncodePng(bitmap, selector.SelectedRegion);
+                    File.WriteAllBytes(file, png);
 
                     if (SebPatchConfig.ScreenshotToClipboard)
                     {
                         try
                         {
-                            System.Windows.Clipboard.SetImage(
-                                System.Windows.Interop.Imaging.CreateBitmapSourceFromHBitmap(
-                                    bitmap.GetHbitmap(),
-                                    IntPtr.Zero,
-                                    System.Windows.Int32Rect.Empty,
-                                    System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions()));
+                            System.Windows.Clipboard.SetImage(ScreenshotImage.CreateClipboardImage(png));
                         }
                         catch (Exception clipEx)
                         {
@@ -470,10 +478,15 @@ private void TakeScreenshot()
             {
                 logger.Error($"[SEBPatch] Screenshot failed: {ex.Message}");
             }
+            finally
+            {
+                screenshotInProgress = false;
+            }
         }, System.Windows.Threading.DispatcherPriority.Background);
     }
     catch (Exception ex)
     {
+        screenshotInProgress = false;
         logger.Error($"[SEBPatch] Screenshot failed: {ex.Message}");
     }
 }

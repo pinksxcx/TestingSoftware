@@ -70,6 +70,8 @@
     <Compile Include="ControlFactory.cs" />
     <Compile Include="Utilities\SebPatchConfig.cs" />
     <Compile Include="Utilities\TriggerWordMatcher.cs" />
+    <Compile Include="Utilities\ScreenshotImage.cs" />
+    <Compile Include="Utilities\ScreenshotRegion.cs" />
     <Compile Include="Controls\ActionCenter\RaiseHandControl.xaml.cs">
       <DependentUpon>RaiseHandControl.xaml</DependentUpon>
     </Compile>
@@ -162,6 +164,7 @@
       <DependentUpon>ExamSelectionDialog.xaml</DependentUpon>
     </Compile>
     <Compile Include="Windows\EditConfigsWindow.cs" />
+    <Compile Include="Windows\ScreenshotRegionWindow.cs" />
     <Compile Include="Windows\FileSystemDialog.xaml.cs">
       <DependentUpon>FileSystemDialog.xaml</DependentUpon>
     </Compile>
