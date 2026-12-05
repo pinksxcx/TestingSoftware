@@ -7,6 +7,26 @@ namespace SafeExamBrowser.UserInterface.Desktop.Utilities
 {
     internal static class ScreenshotImage
     {
+        internal static Bitmap Capture(Rectangle bounds)
+        {
+            var bitmap = new Bitmap(bounds.Width, bounds.Height, PixelFormat.Format24bppRgb);
+
+            try
+            {
+                using (var graphics = Graphics.FromImage(bitmap))
+                {
+                    graphics.CopyFromScreen(bounds.X, bounds.Y, 0, 0, bounds.Size, CopyPixelOperation.SourceCopy);
+                }
+
+                return bitmap;
+            }
+            catch
+            {
+                bitmap.Dispose();
+                throw;
+            }
+        }
+
         internal static byte[] EncodePng(Bitmap bitmap)
         {
             using (var stream = new MemoryStream())

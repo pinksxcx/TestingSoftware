@@ -12,6 +12,19 @@ namespace SafeExamBrowser.UserInterface.Desktop.UnitTests
     public class ScreenshotImageTests
     {
         [TestMethod]
+        public void ActualScreenCaptureProducesAnEncodableImage()
+        {
+            using (var bitmap = ScreenshotImage.Capture(new Rectangle(0, 0, 1, 1)))
+            using (var stream = new MemoryStream(ScreenshotImage.EncodePng(bitmap)))
+            using (var decoded = new Bitmap(stream))
+            {
+                Assert.AreEqual(1, decoded.Width);
+                Assert.AreEqual(1, decoded.Height);
+                Assert.AreEqual(255, decoded.GetPixel(0, 0).A);
+            }
+        }
+
+        [TestMethod]
         public void SavedPngPreservesOpaqueScreenshotPixels()
         {
             using (var bitmap = new Bitmap(2, 2, PixelFormat.Format24bppRgb))

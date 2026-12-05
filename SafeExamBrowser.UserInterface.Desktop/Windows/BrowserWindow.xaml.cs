@@ -433,11 +433,8 @@ private void TakeScreenshot()
                 var screen = System.Windows.Forms.Screen.FromHandle(new WindowInteropHelper(this).Handle);
                 var bounds = screen.Bounds;
 
-                using (var bitmap = new Bitmap(bounds.Width, bounds.Height, System.Drawing.Imaging.PixelFormat.Format24bppRgb))
-                using (var g = Graphics.FromImage(bitmap))
+                using (var bitmap = ScreenshotImage.Capture(bounds))
                 {
-                    g.CopyFromScreen(bounds.X, bounds.Y, 0, 0, bounds.Size, CopyPixelOperation.SourceCopy | CopyPixelOperation.CaptureBlt);
-
                     var dir = Path.Combine(
                         Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
                         "SEB Screenshots");
